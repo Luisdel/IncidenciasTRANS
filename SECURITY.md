@@ -6,7 +6,7 @@ Se aplica soporte de seguridad a la rama `main` y a los cambios publicados desde
 
 ## Reportar una vulnerabilidad
 
-No publiques detalles sensibles en incidencias públicas. Informa al responsable del repositorio por una vía privada disponible en GitHub, indicando:
+No publiques detalles sensibles en incidencias públicas. Informa al responsable del repositorio mediante [GitHub Security Advisories](https://github.com/luisdel/incidenciastrans/security/advisories/new), indicando:
 
 * Descripción y alcance.
 * Pasos mínimos para reproducir.

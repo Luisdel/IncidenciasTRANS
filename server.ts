@@ -12,6 +12,19 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+if (!process.env.ADMIN_PASSWORD) {
+  console.warn('[IncidenciasTRANS] ADVERTENCIA: no hay ADMIN_PASSWORD configurado; usa una credencial inicial temporal segura y cambiala inmediatamente.');
+}
+
+app.disable('x-powered-by');
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Permissions-Policy', 'camera=(self), microphone=(), geolocation=()');
+  next();
+});
+
 // Enable JSON body parser with limit for compressed image uploads
 app.use(express.json({ limit: '10mb' }));
 

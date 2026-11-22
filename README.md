@@ -19,7 +19,7 @@ Sistema integral cliente-servidor de gestión de incidencias y soporte técnico 
 * **Autenticación y Control de Acceso Diferenciado**:
   * **Usuarios estándar**: Acceso ágil sin contraseña. Si el usuario no existe, se **crea automáticamente** como usuario estándar activo usando el nombre y el departamento del formulario de acceso. Un administrador puede seguir editando, desactivando, cambiando de rol o eliminando esas cuentas.
   * **Aislamiento estricto de privacidad**: Los usuarios **únicamente pueden ver y seguir sus propias incidencias**. El servidor bloquea el acceso a cualquier ticket ajeno.
-  * **Administradores**: Acceso seguro con usuario y contraseña (hash SHA-256). Disponen de la **Cola Global** para asignarse incidencias abiertas en 1 clic (*"⚡ Asignarme"*), actualizar estados y cambiar prioridades.
+  * **Administradores**: Acceso seguro con usuario y contraseña protegidos mediante `scrypt` con sal aleatoria. Disponen de la **Cola Global** para asignarse incidencias abiertas en 1 clic (*"⚡ Asignarme"*), actualizar estados y cambiar prioridades.
   * **Superadmin**: La cuenta `admin` creada en la primera instalación es el superadmin del sistema. Además de las funciones de administrador, es la única que puede vaciar la base de datos de incidencias o de usuarios.
 * **Gestión de Usuarios (Panel de Administración)**:
   * Creación y gestión de nuevos usuarios estándar y nuevos administradores.
@@ -155,7 +155,7 @@ Al arrancar por primera vez, la base de datos se inicializa automáticamente en 
 
 | Rol | Usuario | Contraseña | Propósito |
 | :--- | :--- | :--- | :--- |
-| **Superadmin** | `admin` | `admin123` | Control total, gestión de usuarios, borrado de datos y mantenimiento. |
+| **Superadmin** | `admin` | `ADMIN_PASSWORD` o `admin123` en una instalación nueva | Control total, gestión de usuarios, borrado de datos y mantenimiento. |
 | **Usuario muestra 1** | `luis` | *(Sin contraseña)* | Pruebas de puesto de Logística y Transporte. |
 | **Usuario muestra 2** | `maria` | *(Sin contraseña)* | Pruebas de puesto de Administración. |
 
@@ -354,4 +354,4 @@ Las contribuciones deben seguir `CONTRIBUTING.md`. Consulta `SECURITY.md` antes 
 
 ## 📄 Licencia
 
-El texto histórico de esta sección mencionaba Apache-2.0, pero el repositorio no incluye actualmente un archivo `LICENSE` que defina los términos aplicables. La licencia debe confirmarse antes de redistribuir el software o incorporar contribuciones externas.
+El proyecto se distribuye bajo la licencia [Apache-2.0](LICENSE). Consulta también las condiciones de contribución en [CONTRIBUTING.md](CONTRIBUTING.md).

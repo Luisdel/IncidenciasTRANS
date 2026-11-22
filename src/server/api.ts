@@ -3,7 +3,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import * as dns from 'node:dns/promises';
 import { execFileSync } from 'node:child_process';
-import { db, initDatabase, getDatabaseStats, createNotification } from './db.ts';
+import { db, initDatabase, getDatabaseStats, createNotification, hashPassword, verifyPassword } from './db.ts';
 
 // Initialize DB schema on load
 initDatabase();
@@ -297,9 +297,13 @@ apiRouter.post('/auth/admin-login', (req: Request, res: Response) => {
       return res.status(403).json({ error: 'Esta cuenta de administrador esta inactiva' });
     }
 
-    const hashedInput = crypto.createHash('sha256').update(password).digest('hex');
-    if (user.password_hash !== hashedInput) {
+    if (!verifyPassword(password, user.password_hash)) {
       return res.status(401).json({ error: 'Contrasena incorrecta' });
+    }
+
+    if (!user.password_hash?.startsWith('scrypt$')) {
+      db.prepare('UPDATE users SET password_hash = ? WHERE id = ?')
+        .run(hashPassword(password), user.id);
     }
 
     const ip = getClientIp(req);
@@ -649,7 +653,7 @@ apiRouter.post('/users', requireRoles('admin', 'superadmin'), (req: Request, res
 
     let passwordHash: string | null = null;
     if (targetRole === 'admin' && password) {
-      passwordHash = crypto.createHash('sha256').update(password.trim()).digest('hex');
+      passwordHash = hashPassword(password.trim());
     }
 
     const insert = db.prepare(`
@@ -712,7 +716,7 @@ apiRouter.patch('/users/:id', requireRoles('admin', 'superadmin'), (req: Request
 
     let targetPasswordHash = user.password_hash;
     if (password && String(password).trim()) {
-      targetPasswordHash = crypto.createHash('sha256').update(String(password).trim()).digest('hex');
+      targetPasswordHash = hashPassword(String(password).trim());
     }
 
     // If is_active is not provided, preserve the current value instead of

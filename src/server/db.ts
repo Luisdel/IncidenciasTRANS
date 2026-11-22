@@ -3,6 +3,32 @@ import path from 'node:path';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 
+export function hashPassword(password: string): string {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const hash = crypto.scryptSync(password, salt, 64).toString('hex');
+  return `scrypt$${salt}$${hash}`;
+}
+
+export function verifyPassword(password: string, stored: string | null): boolean {
+  if (!stored) return false;
+
+  if (stored.startsWith('scrypt$')) {
+    const [, salt, expected] = stored.split('$');
+    if (!salt || !expected) return false;
+    const actual = crypto.scryptSync(password, salt, 64);
+    const expectedBuffer = Buffer.from(expected, 'hex');
+    return expectedBuffer.length === actual.length && crypto.timingSafeEqual(actual, expectedBuffer);
+  }
+
+  // Migrates passwords created by previous versions without stored-format migration.
+  const legacy = crypto.createHash('sha256').update(password).digest('hex');
+  try {
+    return crypto.timingSafeEqual(Buffer.from(legacy, 'hex'), Buffer.from(stored, 'hex'));
+  } catch {
+    return false;
+  }
+}
+
 // Path to SQLite database file
 const DB_DIR = path.resolve(process.cwd(), 'data');
 if (!fs.existsSync(DB_DIR)) {
@@ -154,7 +180,8 @@ export function initDatabase() {
   // Seed default superadmin if not exists
   const checkAdmin = db.prepare('SELECT id FROM users WHERE username = ?').get('admin');
   if (!checkAdmin) {
-    const adminPassHash = crypto.createHash('sha256').update('admin123').digest('hex');
+    const initialPassword = process.env.ADMIN_PASSWORD || 'admin123';
+    const adminPassHash = hashPassword(initialPassword);
     const insertAdmin = db.prepare(`
       INSERT INTO users (username, role, password_hash, full_name, department)
       VALUES (?, 'superadmin', ?, 'Administrador Principal', 'Soporte IT')

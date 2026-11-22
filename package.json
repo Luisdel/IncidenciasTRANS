@@ -1,6 +1,10 @@
 {
   "name": "react-example",
   "private": true,
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22"
+  },
   "version": "0.0.0",
   "type": "module",
   "scripts": {

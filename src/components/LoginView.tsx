@@ -240,7 +240,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onSuccess, onCancel }) => 
                   />
                 </div>
                 <p className="text-[11px] text-slate-500 mt-1">
-                  Clave por defecto preconfigurada en SQLite: <code className="text-amber-400 bg-slate-950 px-1.5 py-0.5 rounded">admin123</code>
+                  Clave inicial preconfigurada: <code className="text-amber-400 bg-slate-950 px-1.5 py-0.5 rounded">admin123</code>. Cambiala inmediatamente o define <code>ADMIN_PASSWORD</code> antes del primer arranque.
                 </p>
               </div>
 
